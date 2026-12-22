@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  artworks    Artwork[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Artwork {
+  id          Int         @id @default(autoincrement())
+  title       String
+  slug        String      @unique
+  description String?     @db.Text
+  imageUrl    String?
+  price       Float
+  technique   String?
+  dimensions  String?
+  year        Int?
+  status      String      @default("available")
+  stock       Int         @default(1)
+  featured    Boolean     @default(false)
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Workshop {
+  id              Int                    @id @default(autoincrement())
+  title           String
+  description     String?                @db.Text
+  date            DateTime
+  time            String?
+  location        String?
+  maxParticipants Int?
+  price           Float
+  imageUrl        String?
+  registrations   WorkshopRegistration[]
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+}
+
+model WorkshopRegistration {
+  id         Int      @id @default(autoincrement())
+  workshopId Int
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  name       String
+  email      String
+  phone      String?
+  createdAt  DateTime @default(now())
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  orderNumber   String      @unique
+  customerName  String
+  customerEmail String
+  customerPhone String?
+  totalPrice    Float
+  status        String      @default("pending")
+  orderItems    OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  artworkId Int
+  artwork   Artwork  @relation(fields: [artworkId], references: [id])
+  quantity  Int      @default(1)
+  price     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactRequest {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  status    String   @default("unread")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model News {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String   @unique
+  content   String   @db.Text
+  category  String   @default("nieuws")
+  imageUrl  String?
+  published Boolean  @default(true)
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ArtistProfile {
+  id             Int      @id @default(autoincrement())
+  name           String   @default("Ilse Hoekstra")
+  biography      String   @db.Text
+  artistStatement String  @db.Text
+  cv             String   @db.Text
+  inspiration    String   @db.Text
+  workProcess    String   @db.Text
+  photoUrl       String?
+  location       String   @default("Maassluis, Nederland")
+  email          String   @default("info@ihstudio.nl")
+  phone          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
